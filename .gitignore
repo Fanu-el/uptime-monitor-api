@@ -1,0 +1,9 @@
+# Go build output
+.gocache/
+*.exe
+/bin/
+
+# Local environment
+.env
+.env.*
+!.env.example

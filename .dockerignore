@@ -1,0 +1,5 @@
+.git
+.gocache
+*.exe
+.next
+node_modules

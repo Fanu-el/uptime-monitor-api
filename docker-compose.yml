@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: echo
+      POSTGRES_USER: echo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-echo-dev}
+    volumes:
+      - echo-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U echo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build: .
+    environment:
+      PORT: ${PORT:-3798}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:2324}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-http://localhost:2324}
+      DATABASE_URL: postgres://echo:${POSTGRES_PASSWORD:-echo-dev}@db:5432/echo?sslmode=disable
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-echo-dev}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@legacy.local}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      RETENTION_DAYS: ${RETENTION_DAYS:-30}
+      FAILURE_THRESHOLD: ${FAILURE_THRESHOLD:-3}
+      TELEGRAM_ENCRYPTION_KEY: ${TELEGRAM_ENCRYPTION_KEY:-}
+    ports: ["${PORT:-3798}:${PORT:-3798}"]
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  echo-data:
